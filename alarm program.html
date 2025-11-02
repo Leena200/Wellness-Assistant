@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wellness Assistant</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-image: url('wt_bg.png') ;
+      background-repeat: no-repeat;
+      background-size: cover;/* or a full image URL */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      background: white;
+      padding: 2rem 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      max-width: 420px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #e91e63;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    p {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .reminder-block {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 0.4rem;
+      color: #333;
+    }
+
+    input[type="time"] {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    button {
+      padding: 0.6rem;
+      font-size: 1rem;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: #e91e63;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      margin-bottom: 1rem;
+    }
+
+    button:hover {
+      background: #c2185b;
+    }
+
+    .current-time {
+      text-align: center;
+      font-size: 1.1rem;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    .tip-display {
+      background: #ffe4ec;
+      padding: 1rem;
+      border-left: 5px solid #e91e63;
+      border-radius: 10px;
+      margin-top: 20px;
+      color: #880e4f;
+      font-size: 1rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🌿 Wellness Assistant</h1>
+    <p>Set your wellness reminders for hydration, sleep, and workouts</p>
+
+    <div class="reminder-block">
+      <label for="hydrationTime">💧 Hydration Time</label>
+      <input type="time" id="hydrationTime">
+      <button onclick="setReminder('hydration')">Set Hydration Reminder</button>
+    </div>
+
+    <div class="reminder-block">
+      <label for="sleepTime">😴 Sleep Time</label>
+      <input type="time" id="sleepTime">
+      <button onclick="setReminder('sleep')">Set Sleep Reminder</button>
+    </div>
+
+    <div class="reminder-block">
+      <label for="workoutTime">🏋️ Workout Time</label>
+      <input type="time" id="workoutTime">
+      <button onclick="setReminder('workout')">Set Workout Reminder</button>
+    </div>
+
+    <div class="current-time" id="currentTimeDisplay"></div>
+    <div class="tip-display" id="tipDisplay"></div>
+  </div>
+
+  <!-- Alarm Sound -->
+  <audio id="alarmSound" src="iphone_alarm.mp3" preload="auto"></audio>
+
+  <script>
+    let reminders = {
+      hydration: null,
+      sleep: null,
+      workout: null
+    };
+
+    const tipBox = document.getElementById('tipDisplay');
+    const alarmSound = document.getElementById('alarmSound');
+
+    function setReminder(type) {
+      const timeInput = document.getElementById(`${type}Time`).value;
+      if (!timeInput) {
+        alert("Please select a time!");
+        return;
+      }
+      reminders[type] = timeInput;
+      tipBox.style.display = "none";
+      tipBox.innerText = "";
+      const labels = {
+        hydration: "Hydration",
+        sleep: "Sleep",
+        workout: "Workout"
+      };
+      alert(`${labels[type]} reminder set for ${timeInput}`);
+    }
+
+    function checkReminders() {
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const currentTime = `${hours}:${minutes}`;
+      document.getElementById('currentTimeDisplay').innerText = `Current Time: ${currentTime}`;
+
+      for (let type in reminders) {
+        if (reminders[type] === currentTime) {
+          showReminder(type);
+          reminders[type] = null; // Clear after triggering
+        }
+      }
+    }
+
+    function showReminder(type) {
+      const messages = {
+        hydration: "💧 Time to drink some water and stay hydrated!",
+        sleep: "😴 Time to wind down and get some restful sleep.",
+        workout: "🏋️ Time to get moving and do your workout!"
+      };
+      const message = messages[type];
+      tipBox.innerText = message;
+      tipBox.style.display = "block";
+      alarmSound.play();
+      alert("⏰ Reminder:\n" + message);
+    }
+
+    setInterval(checkReminders, 1000);
+  </script>
+
+</body>
+</html>
